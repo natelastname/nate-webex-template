@@ -1,0 +1,39 @@
+name: Test template
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  generate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Copier and pnpm
+        run: |
+          python -m pip install 'copier>=9,<10'
+          corepack enable
+          corepack prepare pnpm@10 --activate
+      - name: Generate extension
+        run: |
+          copier copy --defaults --vcs-ref HEAD --data name=example-extension --data 'description=An extension with "quotes"' . "$RUNNER_TEMP/extension"
+          test -f "$RUNNER_TEMP/extension/.copier-answers.yml"
+          cmp template/.github/workflows/build.yml "$RUNNER_TEMP/extension/.github/workflows/build.yml"
+          if copier copy --defaults --vcs-ref HEAD --data name=INVALID . "$RUNNER_TEMP/invalid"; then
+            echo 'Expected invalid project name to be rejected'
+            exit 1
+          fi
+      - name: Build generated project
+        run: |
+          cd "$RUNNER_TEMP/extension"
+          pnpm install --no-frozen-lockfile
+          pnpm build
+          pnpm build:firefox
