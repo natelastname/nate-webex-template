@@ -5,8 +5,8 @@ export default defineConfig({
   manifestVersion: 3,
 
   manifest: {
-    name: 'Nate WebExtension Template',
-    description: 'A quickstart template for bespoke browser productivity extensions.',
+    name: {{ name | tojson }},
+    description: {{ description | tojson }},
 
     // This is intentionally permissive. The template is optimized for developer
     // control on trusted machines, not for minimizing Web Store permission prompts.

@@ -1,0 +1,20 @@
+_subdirectory: template
+
+name:
+  type: str
+  help: Extension and package name (for example, my-extension)
+  validator: >-
+    {% if name != name.strip() or not (name | regex_search('^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$')) %}
+    Use lowercase letters and digits, with single hyphens or underscores between words. Start with a letter.
+    {% elif name in ['node_modules', 'favicon.ico'] or name | length > 214 %}
+    Choose a valid npm package name of at most 214 characters.
+    {% endif %}
+
+description:
+  type: str
+  help: One-line extension description
+  default: A browser productivity extension.
+  validator: >-
+    {% if not description or description != description.strip() or description.splitlines() | length != 1 or description | length > 132 %}
+    Enter a non-empty single-line description of at most 132 characters, without leading or trailing whitespace.
+    {% endif %}
